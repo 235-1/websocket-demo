@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>实时数据大屏</title>
+</head>
+<body>
+
+<h2>实时数据</h2>
+<div id="data">等待数据...</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script>
+    var stompClient = null;
+
+    function connect() {
+        var socket = new SockJS('/ws');
+        stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, function () {
+            console.log("WebSocket 连接成功");
+
+            stompClient.subscribe('/topic/traffic', function (msg) {
+                console.log("收到数据：", msg.body);
+
+                var data = JSON.parse(msg.body);
+
+                document.getElementById("data").innerHTML =
+                    "时间：" + data.time + "<br>" +
+                    "QPS：" + data.qps + "<br>" +
+                    "RT：" + data.responseTime + "<br>" +
+                    "Region：" + data.region;
+            });
+        });
+    }
+
+    connect();
+</script>
+
+</body>
+</html>
